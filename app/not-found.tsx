@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { TruckMark } from '@/components/kids/TruckMark'
+import { BearMark } from '@/components/kids/BearMark'
 
 /**
  * Сюда же попадает ребёнок, открывший ссылку на видео, которое родитель убрал из
@@ -9,7 +9,7 @@ export default function NotFound() {
   return (
     <div className="pattern-kids flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
       <div className="-rotate-6">
-        <TruckMark size={132} className="rounded-3xl shadow-lg" />
+        <BearMark size={132} className="rounded-3xl shadow-lg" />
       </div>
       <h1 className="text-2xl font-extrabold text-gray-800">Ой! Здесь пусто</h1>
       <p className="max-w-xs text-gray-600">
