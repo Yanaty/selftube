@@ -1,6 +1,8 @@
 import './globals.css'
 import type { ReactNode } from 'react'
 import { RegisterServiceWorker } from '@/components/pwa/RegisterServiceWorker'
+import { APP_NAME, APP_DESCRIPTION } from '@/lib/brand'
+import { LIGHT } from '@/lib/palette'
 
 // Автосинхронизация намеренно выключена: каталог обновляется кнопкой
 // «Синхронизировать» в админке. Код планировщика сохранён в src/lib/scheduler.ts —
@@ -9,18 +11,17 @@ import { RegisterServiceWorker } from '@/components/pwa/RegisterServiceWorker'
 // if (typeof window === 'undefined') startScheduler()
 
 export const metadata = {
-  title: 'Мультики',
-  applicationName: 'Мультики',
-  description: 'Мультики для детей — только то, что одобрил родитель',
-  manifest: '/manifest.webmanifest',
+  title: APP_NAME,
+  applicationName: APP_NAME,
+  description: APP_DESCRIPTION,
   icons: { icon: '/icon-192.png', apple: '/icon-192.png' },
   // iOS не умеет prompt на установку, но с этими тегами «На экран Домой» открывает
   // приложение без адресной строки — как отдельную аппку.
-  appleWebApp: { capable: true, title: 'Мультики', statusBarStyle: 'default' as const },
+  appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: 'default' as const },
 }
 
 export const viewport = {
-  themeColor: '#f97316',
+  themeColor: LIGHT.accent,
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
