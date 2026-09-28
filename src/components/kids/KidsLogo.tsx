@@ -22,7 +22,7 @@ export function KidsLogo() {
     if (unlocked) setGateOpen(true)
   }
 
-  const icon = <img src="/icon-192.png" alt="" className="h-9 w-9 rounded-xl" />
+  const icon = <img src="/icon-192.png" alt="" className="h-9 w-9 rounded-xl bg-surface-muted" />
 
   return (
     <>

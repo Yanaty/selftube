@@ -34,7 +34,7 @@ export function KidsGrid({
   }
 
   if (total === 0) {
-    return emptyMessage ? <p className="p-6 text-center text-gray-500">{emptyMessage}</p> : null
+    return emptyMessage ? <p className="p-6 text-center text-ink-muted">{emptyMessage}</p> : null
   }
 
   return (
@@ -49,11 +49,11 @@ export function KidsGrid({
           <button
             onClick={loadMore}
             disabled={pending}
-            className="rounded-2xl bg-orange-500 px-6 py-3 text-base font-extrabold text-white shadow disabled:opacity-60"
+            className="rounded-2xl bg-accent px-6 py-3 text-base font-extrabold text-accent-ink shadow disabled:opacity-60"
           >
             {pending ? 'Загружаем…' : 'Ещё видео'}
           </button>
-          <span className="text-xs text-gray-500">
+          <span className="text-xs text-ink-muted">
             Показано {videos.length} из {total}
           </span>
         </div>

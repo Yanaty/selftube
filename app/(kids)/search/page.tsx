@@ -24,7 +24,7 @@ export default async function SearchPage({ searchParams }: { searchParams: { q?:
     <div>
       <KidsHeader remainingMinutes={remMin} />
       <KidsContainer className="pt-3">
-        <p className="text-sm text-gray-600">Результаты по запросу «{q}»: {page.total}</p>
+        <p className="text-sm text-ink-muted">Результаты по запросу «{q}»: {page.total}</p>
       </KidsContainer>
       <KidsGrid
         initial={page.items}

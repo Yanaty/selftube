@@ -11,13 +11,13 @@ export default function NotFound() {
       <div className="-rotate-6">
         <BearMark size={132} className="rounded-3xl shadow-lg" />
       </div>
-      <h1 className="text-2xl font-extrabold text-gray-800">Ой! Здесь пусто</h1>
-      <p className="max-w-xs text-gray-600">
+      <h1 className="text-2xl font-extrabold text-ink">Ой! Здесь пусто</h1>
+      <p className="max-w-xs text-ink-muted">
         Такой страницы нет. А ещё бывает, что видео убрали — тогда его больше не показать.
       </p>
       <Link
         href="/"
-        className="rounded-2xl bg-orange-500 px-6 py-3 text-base font-extrabold text-white shadow"
+        className="rounded-2xl bg-accent px-6 py-3 text-base font-extrabold text-accent-ink shadow"
       >
         Смотреть мультики
       </Link>

@@ -36,11 +36,11 @@ export function ParentGate({ onClose, onPass }: { onClose: () => void; onPass: (
       aria-labelledby="parent-gate-title"
       onClick={onClose}
     >
-      <div className="w-full max-w-xs rounded-2xl bg-white p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
-        <h2 id="parent-gate-title" className="text-base font-extrabold text-gray-800">Только для взрослых</h2>
-        <p className="mt-1 text-sm text-gray-500">Решите пример, чтобы открыть настройки.</p>
+      <div className="w-full max-w-xs rounded-2xl bg-surface p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
+        <h2 id="parent-gate-title" className="text-base font-extrabold text-ink">Только для взрослых</h2>
+        <p className="mt-1 text-sm text-ink-muted">Решите пример, чтобы открыть настройки.</p>
         <form onSubmit={submit} className="mt-4">
-          <label htmlFor="parent-gate-answer" className="block text-center text-2xl font-extrabold text-gray-800">
+          <label htmlFor="parent-gate-answer" className="block text-center text-2xl font-extrabold text-ink">
             {question.a} × {question.b} = ?
           </label>
           <input
@@ -50,14 +50,14 @@ export function ParentGate({ onClose, onPass }: { onClose: () => void; onPass: (
             inputMode="numeric"
             autoFocus
             autoComplete="off"
-            className="mt-3 w-full rounded-xl border border-gray-300 p-2 text-center text-lg"
+            className="mt-3 w-full rounded-xl border border-border p-2 text-center text-lg"
           />
-          {wrong ? <p className="mt-2 text-center text-sm text-red-600">Не сходится. Вот другой пример.</p> : null}
+          {wrong ? <p className="mt-2 text-center text-sm text-danger">Не сходится. Вот другой пример.</p> : null}
           <div className="mt-4 flex gap-2">
-            <button type="button" onClick={onClose} className="flex-1 rounded-xl bg-gray-100 px-3 py-2 text-sm font-bold text-gray-600">
+            <button type="button" onClick={onClose} className="flex-1 rounded-xl bg-surface-muted px-3 py-2 text-sm font-bold text-ink-muted">
               Отмена
             </button>
-            <button type="submit" className="flex-1 rounded-xl bg-orange-500 px-3 py-2 text-sm font-bold text-white">
+            <button type="submit" className="flex-1 rounded-xl bg-accent px-3 py-2 text-sm font-bold text-accent-ink">
               Открыть
             </button>
           </div>
