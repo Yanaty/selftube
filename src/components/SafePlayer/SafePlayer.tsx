@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import { Play, Pause, RotateCcw, RotateCw, Volume2, VolumeX, Maximize, Minimize } from 'lucide-react'
 import { createHandshake } from './handshake'
 import { formatTime, clampTime } from './time'
 
@@ -45,6 +46,13 @@ type Props = {
 }
 
 const CONTROLS_HIDE_MS = 3000
+
+// Тонкая белая линия теряется на светлом кадре — на снегу или небе иконки
+// пришлось бы искать глазами. Тень возвращает читаемость, не утолщая линию.
+const ICON = 'h-6 w-6 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]'
+// 44 px — рекомендованный минимум цели нажатия. Видимый размер иконки при этом
+// не меняется: место добирается паддингом.
+const BTN = 'flex min-h-[44px] min-w-[44px] items-center justify-center'
 
 export function SafePlayer({ embedUrl, onEnded, onTick, durationSec = 0 }: Props) {
   const iframeRef = useRef<HTMLIFrameElement>(null)
@@ -201,7 +209,7 @@ export function SafePlayer({ embedUrl, onEnded, onTick, durationSec = 0 }: Props
 
   if (handshake.state() === 'failed') {
     return (
-      <div className="flex h-full min-h-[240px] items-center justify-center rounded-2xl bg-amber-100 font-bold text-amber-900">
+      <div className="flex h-full min-h-[240px] items-center justify-center rounded-2xl bg-surface-muted font-bold text-ink">
         Видео временно недоступно
       </div>
     )
@@ -246,7 +254,7 @@ export function SafePlayer({ embedUrl, onEnded, onTick, durationSec = 0 }: Props
         <div
           data-testid="player-controls"
           data-visible={String(controlsVisible)}
-          className={`absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-3 text-white transition-opacity duration-300 ${
+          className={`absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 to-transparent p-3 text-white transition-opacity duration-300 ${
             controlsVisible ? 'opacity-100' : 'pointer-events-none opacity-0'
           }`}
         >
@@ -269,19 +277,29 @@ export function SafePlayer({ embedUrl, onEnded, onTick, durationSec = 0 }: Props
             />
             <span className="w-10 text-xs tabular-nums">{formatTime(duration)}</span>
           </div>
-          <div className="mt-1 flex items-center gap-4 text-2xl">
-            <button onClick={rewind10} aria-label="Назад 10 секунд">⏪</button>
-            <button onClick={togglePlay} aria-label="Пауза/играть">{playing ? '⏸' : '▶️'}</button>
-            <button onClick={forward10} aria-label="Вперёд 10 секунд">⏩</button>
+          <div className="mt-1 flex items-center gap-1">
+            <button onClick={rewind10} aria-label="Назад 10 секунд" className={BTN}>
+              <RotateCcw className={ICON} strokeWidth={2} />
+            </button>
+            <button onClick={togglePlay} aria-label="Пауза/играть" className={BTN}>
+              {playing ? <Pause className={ICON} strokeWidth={2} /> : <Play className={ICON} strokeWidth={2} />}
+            </button>
+            <button onClick={forward10} aria-label="Вперёд 10 секунд" className={BTN}>
+              <RotateCw className={ICON} strokeWidth={2} />
+            </button>
             <button
               onClick={toggleMute}
-              className="ml-auto"
+              className={`${BTN} ml-auto`}
               aria-label={muted ? 'Включить звук' : 'Выключить звук'}
             >
-              {muted ? '🔇' : '🔊'}
+              {muted ? <VolumeX className={ICON} strokeWidth={2} /> : <Volume2 className={ICON} strokeWidth={2} />}
             </button>
-            <button onClick={toggleFullscreen} aria-label={cssFullscreen ? 'Выйти из полного экрана' : 'Полный экран'}>
-              {cssFullscreen ? '🗗' : '⛶'}
+            <button
+              onClick={toggleFullscreen}
+              aria-label={cssFullscreen ? 'Выйти из полного экрана' : 'Полный экран'}
+              className={BTN}
+            >
+              {cssFullscreen ? <Minimize className={ICON} strokeWidth={2} /> : <Maximize className={ICON} strokeWidth={2} />}
             </button>
           </div>
         </div>

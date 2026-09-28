@@ -190,3 +190,32 @@ describe('SafePlayer — полный экран', () => {
     expect(screen.getByTestId('player-surface').className).toMatch(/fixed/)
   })
 })
+
+describe('кнопки плеера пригодны для детского пальца', () => {
+  // jsdom не считает вёрстку, измерить реальный размер нечем. Поэтому проверяем
+  // договор: на каждой кнопке стоят классы минимального размера 44×44 —
+  // рекомендованная цель нажатия.
+  const LABELS = [
+    /назад 10/i,
+    /пауза\/играть/i,
+    /вперёд 10/i,
+    /звук/i,
+    /полный экран/i,
+  ]
+
+  it('каждая кнопка не меньше 44×44', () => {
+    renderPlayer()
+    for (const label of LABELS) {
+      const button = screen.getByLabelText(label)
+      expect(button.className, String(label)).toContain('min-h-[44px]')
+      expect(button.className, String(label)).toContain('min-w-[44px]')
+    }
+  })
+
+  it('иконки отбиты тенью, иначе теряются на светлом кадре', () => {
+    const { container } = renderPlayer()
+    const icons = container.querySelectorAll('[data-testid="player-controls"] svg')
+    expect(icons.length).toBeGreaterThanOrEqual(5)
+    for (const icon of icons) expect(icon.getAttribute('class') ?? '').toContain('drop-shadow')
+  })
+})
