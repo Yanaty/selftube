@@ -1,4 +1,4 @@
-// Генератор иконки: рисуем монстр-трак на синем фоне и кодируем PNG вручную.
+// Генератор иконки: рисуем медвежонка на песочном фоне и кодируем PNG вручную.
 // Внешних библиотек нет, поэтому: свой растеризатор примитивов + свой PNG-энкодер.
 const zlib = require('zlib')
 const fs = require('fs')
@@ -53,6 +53,18 @@ function ellipse(cx, cy, rx, ry, c) {
 
 const circle = (cx, cy, r, c) => ellipse(cx, cy, r, r, c)
 
+/** Линия с круглыми торцами: полоса-полигон плюс кружок на каждом конце. */
+function line(x0, y0, x1, y1, w, c) {
+  const dx = x1 - x0
+  const dy = y1 - y0
+  const len = Math.hypot(dx, dy) || 1
+  const nx = (-dy / len) * (w / 2)
+  const ny = (dx / len) * (w / 2)
+  polygon([[x0 + nx, y0 + ny], [x1 + nx, y1 + ny], [x1 - nx, y1 - ny], [x0 - nx, y0 - ny]], c)
+  circle(x0, y0, w / 2, c)
+  circle(x1, y1, w / 2, c)
+}
+
 function polygon(pts, c) {
   const P = pts.map(([x, y]) => [sc(x), sc(y)])
   const ys = P.map((p) => p[1])
@@ -70,72 +82,38 @@ function polygon(pts, c) {
 }
 
 // --- палитра ---
-const BLUE_TOP = [79, 172, 254]
-const BLUE_BOT = [25, 118, 210]
-const SHADOW = [21, 101, 192]
-const RED = [229, 57, 53]
-const RED_DARK = [183, 28, 28]
-const YELLOW = [253, 216, 53]
-const ORANGE = [251, 140, 0]
-const TIRE = [33, 33, 33]
-const TIRE_IN = [55, 55, 55]
-const RIM = [176, 190, 197]
-const RIM_IN = [120, 144, 156]
-const GLASS = [38, 50, 56]
-const GLASS_HI = [144, 202, 249]
-const CHASSIS = [55, 71, 79]
+// Те же цвета, что в src/components/kids/BearMark.tsx: знак один и тот же.
+const SAND_TOP = [247, 235, 219]
+const SAND_BOT = [233, 214, 190]
+const FUR = [224, 122, 95]
+const FUR_DARK = [194, 85, 60]
+const CREAM = [251, 244, 234]
+const INK = [61, 58, 54]
 
 // --- сцена ---
-gradientBg(BLUE_TOP, BLUE_BOT)
-ellipse(256, 404, 168, 22, SHADOW) // тень под машиной
+// Вся геометрия маскота лежит внутри безопасной зоны maskable-иконки — круга
+// радиусом 205 (80% от половины стороны) с центром в 256,256. Android обрезает
+// иконку по форме своей темы, и всё, что выходит за круг, может быть срезано.
+gradientBg(SAND_TOP, SAND_BOT)
 
-// рама между колёсами
-rect(150, 292, 374, 310, CHASSIS)
-polygon([[186, 288], [214, 288], [198, 322], [170, 322]], CHASSIS)
-polygon([[316, 288], [344, 288], [328, 322], [300, 322]], CHASSIS)
+// голова
+roundRect(118, 168, 394, 416, 124, FUR)
 
-// кузов: платформа + кабина + капот
-roundRect(92, 196, 300, 280, 12, RED)
-roundRect(268, 148, 388, 280, 18, RED)
-roundRect(366, 208, 428, 280, 12, RED)
-rect(92, 256, 428, 280, RED_DARK) // тень по низу кузова
-
-// пламя вдоль борта — узнаваемая деталь монстр-трака.
-// Языки наклонены вперёд, разной высоты: так это читается как огонь, а не как зубцы.
-function flame(x0, h, c) {
-  polygon([
-    [x0, 262], [x0, 248], [x0 + 10, 248 - h * 0.55], [x0 + 22, 248 - h],
-    [x0 + 30, 248 - h * 0.45], [x0 + 40, 248 - h * 0.7], [x0 + 44, 250], [x0 + 44, 262],
-  ], c)
+// уши: диск цвета фона выедает вырез в голове, поверх него — само ухо
+for (const cx of [152, 360]) {
+  circle(cx, 170, 70, SAND_TOP)
+  circle(cx, 170, 58, FUR)
+  circle(cx, 170, 26, FUR_DARK)
 }
-rect(100, 246, 300, 264, ORANGE)
-for (const [x, h] of [[100, 34], [142, 50], [186, 38], [228, 56], [268, 30]]) flame(x, h, ORANGE)
-for (const [x, h] of [[106, 22], [148, 34], [192, 24], [234, 38], [272, 18]]) flame(x, h, YELLOW)
-rect(100, 254, 300, 264, YELLOW)
 
-// стекло кабины
-roundRect(286, 166, 372, 218, 10, GLASS)
-polygon([[290, 214], [318, 170], [334, 170], [300, 214]], GLASS_HI)
-
-// фара
-roundRect(412, 220, 428, 242, 6, YELLOW)
-
-// колёса
-for (const cx of [168, 352]) {
-  circle(cx, 322, 80, TIRE)
-  circle(cx, 322, 66, TIRE_IN)
-  circle(cx, 322, 34, RIM)
-  circle(cx, 322, 13, RIM_IN)
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2
-    circle(cx + Math.cos(a) * 24, 322 + Math.sin(a) * 24, 5, RIM_IN)
-  }
-  // протектор
-  for (let i = 0; i < 14; i++) {
-    const a = (i / 14) * Math.PI * 2
-    circle(cx + Math.cos(a) * 73, 322 + Math.sin(a) * 73, 6, TIRE)
-  }
-}
+// морда
+ellipse(256, 338, 86, 64, CREAM)
+circle(204, 272, 20, INK)
+circle(308, 272, 20, INK)
+ellipse(256, 318, 28, 20, INK)
+line(256, 338, 256, 358, 9, INK)
+line(256, 358, 232, 349, 9, INK)
+line(256, 358, 280, 349, 9, INK)
 
 // --- уменьшение с усреднением по площади ---
 function downsample(size) {
