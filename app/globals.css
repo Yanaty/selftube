@@ -3,12 +3,51 @@
 @tailwind utilities;
 
 /*
- * Мультяшный фон детских экранов: приглушённые монстр-траки и шарики — тот же
- * герой, что на иконке приложения. Тайл 140×140, все фигуры целиком внутри тайла,
- * поэтому стыков не видно. Прозрачность низкая: фон не должен спорить с видео.
+ * Палитра «тёплый песок». Значения продублированы из src/lib/palette.ts —
+ * импортировать TypeScript в CSS нельзя, поэтому от расхождения защищает тест
+ * в src/lib/palette.test.ts: он читает этот файл и сверяет каждую переменную.
+ *
+ * Цвета лежат тройками каналов, без rgb(): так у Tailwind работают модификаторы
+ * прозрачности (bg-accent/20).
  */
-.pattern-kids {
-  background-color: #fffbeb;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='%23f59e0b' fill-opacity='0.13'%3E%3Crect x='12' y='26' width='46' height='16' rx='5'/%3E%3Crect x='40' y='15' width='24' height='27' rx='7'/%3E%3Ccircle cx='24' cy='48' r='11'/%3E%3Ccircle cx='56' cy='48' r='11'/%3E%3Ccircle cx='104' cy='28' r='9'/%3E%3Ccircle cx='124' cy='56' r='5'/%3E%3Crect x='78' y='92' width='42' height='15' rx='5'/%3E%3Crect x='102' y='83' width='21' height='24' rx='6'/%3E%3Ccircle cx='89' cy='113' r='10'/%3E%3Ccircle cx='117' cy='113' r='10'/%3E%3Ccircle cx='32' cy='102' r='8'/%3E%3Ccircle cx='55' cy='124' r='5'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 140px 140px;
+:root {
+  --bg: 250 246 240;
+  --bg-header: 241 231 218;
+  --surface: 255 255 255;
+  --surface-muted: 237 228 216;
+  --border: 228 217 202;
+  --ink: 61 58 54;
+  --ink-muted: 111 103 95;
+  --accent: 177 78 56;
+  --accent-ink: 255 255 255;
+  --accent-soft: 224 122 95;
+  --positive: 78 115 89;
+  --danger: 163 63 44;
+  --pattern: 224 122 95;
+  --pattern-alpha: 0.13;
+}
+
+/* Тёмная тема включается системой: ни кнопки, ни хранимого состояния. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: 26 23 20;
+    --bg-header: 36 31 27;
+    --surface: 42 36 32;
+    --surface-muted: 51 44 39;
+    --border: 59 51 44;
+    --ink: 242 235 227;
+    --ink-muted: 167 156 145;
+    --accent: 232 137 111;
+    --accent-ink: 26 23 20;
+    --accent-soft: 194 85 60;
+    --positive: 143 184 154;
+    --danger: 224 112 90;
+    --pattern: 232 137 111;
+    --pattern-alpha: 0.07;
+  }
+}
+
+body {
+  background-color: rgb(var(--bg));
+  color: rgb(var(--ink));
 }
