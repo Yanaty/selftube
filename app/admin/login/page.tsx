@@ -10,8 +10,8 @@ export default function LoginPage() {
       <form action={action} className="space-y-3">
         <input name="email" type="email" placeholder="Email" className="w-full rounded-lg border p-2" />
         <input name="password" type="password" placeholder="Пароль" className="w-full rounded-lg border p-2" />
-        {state?.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
-        <button className="w-full rounded-lg bg-orange-500 p-2 font-bold text-white">Войти</button>
+        {state?.error ? <p className="text-sm text-danger">{state.error}</p> : null}
+        <button className="w-full rounded-lg bg-accent p-2 font-bold text-accent-ink">Войти</button>
       </form>
     </div>
   )
