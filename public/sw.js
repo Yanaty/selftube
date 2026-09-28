@@ -9,25 +9,25 @@ const OFFLINE_HTML = `<!doctype html>
 <title>Мультики</title>
 <style>
   body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
-         background:#fffbeb; font-family:system-ui,-apple-system,sans-serif; text-align:center; }
+         background:#FAF6F0; font-family:system-ui,-apple-system,sans-serif; text-align:center; }
   div { padding:24px; }
-  p { color:#57534e; }
+  h1 { color:#3D3A36; }
+  p { color:#6F675F; }
 </style></head>
 <body><div>
   <svg width="112" height="112" viewBox="0 0 512 512" role="img" aria-label="Мультики">
-    <rect width="512" height="512" rx="104" fill="#2a8ef0"/>
-    <ellipse cx="256" cy="404" rx="168" ry="22" fill="#1565c0"/>
-    <rect x="150" y="292" width="224" height="18" fill="#37474f"/>
-    <rect x="92" y="196" width="208" height="84" rx="12" fill="#e53935"/>
-    <rect x="268" y="148" width="120" height="132" rx="18" fill="#e53935"/>
-    <rect x="366" y="208" width="62" height="72" rx="12" fill="#e53935"/>
-    <rect x="92" y="256" width="336" height="24" fill="#b71c1c"/>
-    <path d="M100 264 100 246 120 216 128 244 152 210 162 242 188 214 196 246 222 220 230 248 262 226 268 264Z" fill="#fdd835"/>
-    <rect x="286" y="166" width="86" height="52" rx="10" fill="#263238"/>
-    <circle cx="168" cy="322" r="80" fill="#212121"/><circle cx="168" cy="322" r="34" fill="#b0bec5"/>
-    <circle cx="352" cy="322" r="80" fill="#212121"/><circle cx="352" cy="322" r="34" fill="#b0bec5"/>
+    <rect width="512" height="512" rx="104" fill="#F3E6D5"/>
+    <rect x="118" y="168" width="276" height="248" rx="124" fill="#E07A5F"/>
+    <circle cx="152" cy="170" r="70" fill="#F3E6D5"/><circle cx="360" cy="170" r="70" fill="#F3E6D5"/>
+    <circle cx="152" cy="170" r="58" fill="#E07A5F"/><circle cx="360" cy="170" r="58" fill="#E07A5F"/>
+    <circle cx="152" cy="170" r="26" fill="#C2553C"/><circle cx="360" cy="170" r="26" fill="#C2553C"/>
+    <ellipse cx="256" cy="338" rx="86" ry="64" fill="#FBF4EA"/>
+    <circle cx="204" cy="272" r="20" fill="#3D3A36"/><circle cx="308" cy="272" r="20" fill="#3D3A36"/>
+    <ellipse cx="256" cy="318" rx="28" ry="20" fill="#3D3A36"/>
+    <path d="M256 338 v20 M256 358 c-16 0 -25 -8 -27 -17 M256 358 c16 0 25 -8 27 -17"
+          stroke="#3D3A36" stroke-width="9" stroke-linecap="round" fill="none"/>
   </svg>
-  <h1 style="color:#1c1917">Нет интернета</h1>
+  <h1>Нет интернета</h1>
   <p>Видео появятся, когда связь вернётся.</p>
 </div></body></html>`
 

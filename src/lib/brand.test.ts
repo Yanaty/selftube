@@ -36,3 +36,31 @@ describe('манифест собирается из константы', () => 
     }
   })
 })
+
+import { readFileSync } from 'node:fs'
+
+describe('офлайн-страница в sw.js не разошлась с константой', () => {
+  const sw = readFileSync('public/sw.js', 'utf8')
+
+  it('название в <title> совпадает с APP_NAME', () => {
+    const titles = [...sw.matchAll(/<title>([^<]+)<\/title>/g)].map((m) => m[1])
+    expect(titles.length).toBeGreaterThan(0)
+    for (const t of titles) expect(t).toBe(APP_NAME)
+  })
+
+  it('подпись знака совпадает с APP_NAME', () => {
+    const labels = [...sw.matchAll(/aria-label="([^"]+)"/g)].map((m) => m[1])
+    expect(labels.length).toBeGreaterThan(0)
+    for (const l of labels) expect(l).toBe(APP_NAME)
+  })
+
+  it('от монстр-трака не осталось следов', () => {
+    expect(sw).not.toContain('#2a8ef0')
+    expect(sw).not.toContain('#fffbeb')
+  })
+
+  it('офлайн-страница покрашена палитрой', () => {
+    expect(sw).toContain(LIGHT.bg)
+    expect(sw).toContain(LIGHT.ink)
+  })
+})
