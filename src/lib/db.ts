@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client'
 import { PrismaPg } from '@prisma/adapter-pg'
+import { guardArgs } from './tenant-guard'
 
 /**
  * Строка подключения обязательна. Раньше здесь стоял запасной вариант
@@ -15,12 +16,23 @@ function databaseUrl(): string {
   return url
 }
 
-const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient }
+function createClient() {
+  // PrismaPg принимает строку подключения или pg.PoolConfig ПЕРВЫМ позиционным
+  // аргументом. У прежнего адаптера SQLite форма была другой ({ url: … }).
+  const base = new PrismaClient({ adapter: new PrismaPg({ connectionString: databaseUrl() }) })
+  return base.$extends({
+    query: {
+      $allModels: {
+        async $allOperations({ model, operation, args, query }) {
+          guardArgs(model, operation, args)
+          return query(args)
+        },
+      },
+    },
+  })
+}
 
-// PrismaPg принимает строку подключения или pg.PoolConfig ПЕРВЫМ позиционным
-// аргументом. У прежнего адаптера SQLite форма была другой ({ url: … }) —
-// не копируйте её по памяти.
-export const db =
-  globalForPrisma.prisma ?? new PrismaClient({ adapter: new PrismaPg({ connectionString: databaseUrl() }) })
+const globalForPrisma = globalThis as unknown as { prisma?: ReturnType<typeof createClient> }
 
+export const db = globalForPrisma.prisma ?? createClient()
 if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = db

@@ -48,7 +48,7 @@ export async function addSourceByUrl(accountId: string, url: string, adapter: Pl
   })
   const videos = await adapter.listSourceVideos(src.kind, src.platformSourceId)
   for (const v of videos) await upsertVideo(accountId, v, 'CHANNEL', source.id)
-  await db.channel.update({ where: { id: source.id }, data: { lastSyncedAt: new Date() } })
+  await db.channel.updateMany({ where: { id: source.id, accountId }, data: { lastSyncedAt: new Date() } })
   return source
 }
 
@@ -123,7 +123,9 @@ export async function deleteManualVideo(accountId: string, videoId: string) {
   if (video.sourceType !== 'MANUAL') {
     throw new Error('Это видео из канала или плейлиста — его можно только скрыть')
   }
-  await db.video.delete({ where: { id: video.id } })
+  // deleteMany, а не delete: страж арендатора требует accountId прямо в запросе,
+  // а не «проверено строкой выше».
+  await db.video.deleteMany({ where: { id: video.id, accountId } })
 }
 
 export async function listAdminChannels(accountId: string) {

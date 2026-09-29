@@ -20,7 +20,7 @@ export async function syncChannel(accountId: string, channelId: string, adapter:
       },
     })
   }
-  await db.channel.update({ where: { id: channel.id }, data: { lastSyncedAt: new Date() } })
+  await db.channel.updateMany({ where: { id: channel.id, accountId }, data: { lastSyncedAt: new Date() } })
   return { synced: videos.length }
 }
 
