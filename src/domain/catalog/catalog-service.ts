@@ -157,17 +157,27 @@ export async function listAdminSourceVideos(
   sourceId: string,
   { offset, limit, query = '' }: { offset: number; limit: number; query?: string },
 ) {
-  const all = await db.video.findMany({
-    where: { accountId, channelId: sourceId },
-    orderBy: [{ publishedAt: 'desc' }, { addedAt: 'desc' }],
-  })
-  const q = query.trim().toLowerCase()
-  const filtered = q ? all.filter((v) => v.title.toLowerCase().includes(q)) : all
-  return {
-    total: filtered.length,
-    hidden: filtered.filter((v) => v.hidden).length,
-    items: filtered.slice(offset, offset + limit),
+  const q = query.trim()
+  // mode: 'insensitive' в Postgres знает регистр кириллицы — раньше из-за SQLite
+  // приходилось вычитывать источник целиком и фильтровать в JS.
+  const where = {
+    accountId,
+    channelId: sourceId,
+    ...(q ? { title: { contains: q, mode: 'insensitive' as const } } : {}),
   }
+
+  const [total, hidden, items] = await Promise.all([
+    db.video.count({ where }),
+    db.video.count({ where: { ...where, hidden: true } }),
+    db.video.findMany({
+      where,
+      orderBy: [{ publishedAt: 'desc' }, { addedAt: 'desc' }],
+      skip: offset,
+      take: limit,
+    }),
+  ])
+
+  return { total, hidden, items }
 }
 
 /**
@@ -183,20 +193,19 @@ export async function setFoundVideosHidden(
   sourceId: string,
   { query, hidden }: { query: string; hidden: boolean },
 ): Promise<number> {
-  const q = query.trim().toLowerCase()
+  const q = query.trim()
   if (!q) throw new Error('Массовое скрытие работает только по поисковому запросу')
 
-  const all = await db.video.findMany({
-    where: { accountId, channelId: sourceId },
-    select: { id: true, title: true, hidden: true },
+  const result = await db.video.updateMany({
+    where: {
+      accountId,
+      channelId: sourceId,
+      hidden: !hidden,
+      title: { contains: q, mode: 'insensitive' },
+    },
+    data: { hidden },
   })
-  const ids = all
-    .filter((v) => v.hidden !== hidden && v.title.toLowerCase().includes(q))
-    .map((v) => v.id)
-  if (ids.length === 0) return 0
-
-  await db.video.updateMany({ where: { accountId, id: { in: ids } }, data: { hidden } })
-  return ids.length
+  return result.count
 }
 
 export async function deleteChannel(accountId: string, channelId: string) {
