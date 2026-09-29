@@ -47,6 +47,29 @@
   }
 }
 
+/*
+ * Поля ввода по умолчанию берут фон у браузера (белый), а цвет текста наследуют
+ * от body. В тёмной теме это давало светлый текст на белом фоне — поле выглядело
+ * пустым. Задаём и то, и другое разом: иначе каждый новый input пришлось бы
+ * красить вручную, и рано или поздно про один снова забыли бы.
+ *
+ * type=range исключён намеренно: у ползунка перемотки в плеере своя раскраска,
+ * и фон ему ставить нельзя — он рисует дорожку.
+ */
+@layer base {
+  input:not([type='range']),
+  textarea,
+  select {
+    background-color: rgb(var(--surface));
+    color: rgb(var(--ink));
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: rgb(var(--ink-muted));
+  }
+}
+
 body {
   background-color: rgb(var(--bg));
   color: rgb(var(--ink));

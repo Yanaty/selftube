@@ -50,7 +50,7 @@ export default async function SourceVideosPage({
           name="q"
           defaultValue={query}
           placeholder="Поиск по названию…"
-          className="flex-1 rounded-lg border p-2 text-sm"
+          className="flex-1 rounded-lg border border-border p-2 text-sm"
         />
         <button className="flex min-h-[44px] items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm text-accent-ink"><Search className="h-4 w-4" strokeWidth={2} /> Найти</button>
         {query ? <Link href={path} className="self-center text-xs text-ink-muted hover:underline">Сбросить</Link> : null}

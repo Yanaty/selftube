@@ -23,7 +23,7 @@ export default async function SettingsPage() {
       ) : null}
       <form action={saveLimit} className="space-y-2">
         <label className="block text-sm font-semibold">Лимит времени в день (минут)</label>
-        <input name="minutes" type="number" min={0} defaultValue={status.dailyLimitMinutes ?? ''} placeholder="без лимита" className="w-full rounded-lg border p-2" />
+        <input name="minutes" type="number" min={0} defaultValue={status.dailyLimitMinutes ?? ''} placeholder="без лимита" className="w-full rounded-lg border border-border p-2" />
         <p className="text-xs text-ink-muted">Пусто = без лимита. Сегодня просмотрено: {Math.round(status.secondsWatched / 60)} мин.</p>
         <button className="rounded-lg bg-accent px-4 py-2 font-bold text-accent-ink">Сохранить</button>
       </form>
