@@ -7,7 +7,7 @@ const ACC = 'test-timelimit-acc'
 beforeEach(async () => {
   await db.dailyUsage.deleteMany({ where: { accountId: ACC } })
   await db.setting.deleteMany({ where: { accountId: ACC } })
-  await db.account.upsert({ where: { id: ACC }, update: {}, create: { id: ACC } })
+  await db.account.upsert({ where: { id: ACC }, update: {}, create: { id: ACC, name: 'Семья лимитов' } })
 })
 
 describe('TimeLimitService', () => {

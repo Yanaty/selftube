@@ -10,7 +10,7 @@ const EMAIL = 'auth-test@example.com'
 beforeEach(async () => {
   await db.session.deleteMany({ where: { parent: { email: EMAIL } } })
   await db.parent.deleteMany({ where: { email: EMAIL } })
-  await db.account.upsert({ where: { id: ACC }, update: {}, create: { id: ACC } })
+  await db.account.upsert({ where: { id: ACC }, update: {}, create: { id: ACC, name: 'Семья auth-теста' } })
   await db.parent.create({ data: { accountId: ACC, email: EMAIL, passwordHash: await bcrypt.hash('secret123', 10) } })
 })
 

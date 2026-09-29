@@ -7,13 +7,16 @@ datasource db {
 }
 
 model Account {
-  id        String   @id @default(cuid())
-  createdAt DateTime @default(now())
-  parents   Parent[]
-  channels  Channel[]
-  videos    Video[]
-  setting   Setting?
-  usage     DailyUsage[]
+  id           String        @id @default(cuid())
+  name         String
+  createdAt    DateTime      @default(now())
+  parents      Parent[]
+  channels     Channel[]
+  videos       Video[]
+  setting      Setting?
+  usage        DailyUsage[]
+  devices      Device[]
+  pairingCodes PairingCode[]
 }
 
 model Parent {
@@ -88,4 +91,29 @@ model DailyUsage {
   secondsWatched Int      @default(0)
   account        Account  @relation(fields: [accountId], references: [id])
   @@id([accountId, date])
+}
+
+model Device {
+  id         String    @id @default(cuid())
+  accountId  String
+  name       String
+  // В базе только хеш; секрет живёт в куке устройства.
+  tokenHash  String    @unique
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime?
+  revokedAt  DateTime?
+  account    Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+}
+
+model PairingCode {
+  code      String    @id
+  accountId String
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  usedAt    DateTime?
+  account   Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
 }

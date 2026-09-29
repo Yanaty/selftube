@@ -22,7 +22,7 @@ function fakeAdapter(routes: Record<string, unknown>) {
 beforeEach(async () => {
   await db.video.deleteMany({ where: { accountId: ACC } })
   await db.channel.deleteMany({ where: { accountId: ACC } })
-  await db.account.upsert({ where: { id: ACC }, update: {}, create: { id: ACC } })
+  await db.account.upsert({ where: { id: ACC }, update: {}, create: { id: ACC, name: 'Семья каталога' } })
 })
 
 describe('CatalogService', () => {

@@ -30,7 +30,7 @@ async function main() {
   const account = await db.account.upsert({
     where: { id: 'default-account' },
     update: {},
-    create: { id: 'default-account' },
+    create: { id: 'default-account', name: 'Тестовая семья' },
   })
   await db.setting.upsert({
     where: { accountId: account.id },

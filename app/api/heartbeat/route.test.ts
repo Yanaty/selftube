@@ -6,7 +6,7 @@ import { DEFAULT_ACCOUNT_ID } from '@/lib/account'
 
 beforeEach(async () => {
   await db.dailyUsage.deleteMany({ where: { accountId: DEFAULT_ACCOUNT_ID } })
-  await db.account.upsert({ where: { id: DEFAULT_ACCOUNT_ID }, update: {}, create: { id: DEFAULT_ACCOUNT_ID } })
+  await db.account.upsert({ where: { id: DEFAULT_ACCOUNT_ID }, update: {}, create: { id: DEFAULT_ACCOUNT_ID, name: 'Семья пульса' } })
 })
 
 describe('POST /api/heartbeat', () => {

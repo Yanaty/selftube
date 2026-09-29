@@ -16,7 +16,7 @@ const adapter = new RutubeAdapter(async (url: string) => {
 beforeEach(async () => {
   await db.video.deleteMany({ where: { accountId: ACC } })
   await db.channel.deleteMany({ where: { accountId: ACC } })
-  await db.account.upsert({ where: { id: ACC }, update: {}, create: { id: ACC } })
+  await db.account.upsert({ where: { id: ACC }, update: {}, create: { id: ACC, name: 'Семья синхронизации' } })
   routes = {
     'https://rutube.ru/api/video/person/777/?page=1': {
       results: [{ id: 'a', title: 'A', duration: 1, thumbnail_url: 't', author: { id: 777, name: 'K' } }],
