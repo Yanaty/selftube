@@ -1,14 +1,26 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import { SESSION_COOKIE } from '@/lib/auth-constants'
+import { SESSION_COOKIE, DEVICE_COOKIE } from '@/lib/auth-constants'
 
+/**
+ * Быстрая отсечка по НАЛИЧИЮ куки. Настоящая проверка живёт в резолвере и в
+ * requireParent: middleware исполняется на edge и в базу не ходит.
+ */
 export function middleware(req: NextRequest) {
-  const isLogin = req.nextUrl.pathname.startsWith('/admin/login')
-  const hasCookie = req.cookies.has(SESSION_COOKIE)
-  if (!isLogin && !hasCookie) {
-    return NextResponse.redirect(new URL('/admin/login', req.url))
+  const { pathname } = req.nextUrl
+  const hasSession = req.cookies.has(SESSION_COOKIE)
+  const hasDevice = req.cookies.has(DEVICE_COOKIE)
+
+  if (pathname.startsWith('/admin')) {
+    if (pathname.startsWith('/admin/login')) return NextResponse.next()
+    if (!hasSession) return NextResponse.redirect(new URL('/admin/login', req.url))
+    return NextResponse.next()
   }
+
+  if (!hasSession && !hasDevice) return NextResponse.redirect(new URL('/pair', req.url))
   return NextResponse.next()
 }
 
-export const config = { matcher: ['/admin/:path*'] }
+// /pair в матчер не входит намеренно: иначе непривязанное устройство
+// перенаправлялось бы на страницу привязки бесконечно.
+export const config = { matcher: ['/admin/:path*', '/', '/search', '/watch/:path*'] }
