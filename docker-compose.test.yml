@@ -1,0 +1,20 @@
+# Postgres для локальной разработки и тестов. К боевому docker-compose.yml
+# отношения не имеет: там своя база со своим томом.
+#
+#   docker compose -f docker-compose.test.yml up -d
+#
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: selftube
+      POSTGRES_PASSWORD: selftube
+      POSTGRES_DB: selftube_dev
+    ports:
+      - "5433:5432"
+    volumes:
+      - dev-db:/var/lib/postgresql/data
+
+volumes:
+  dev-db:

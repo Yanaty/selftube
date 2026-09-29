@@ -4,8 +4,13 @@ import path from 'node:path'
 
 export default defineConfig({
   plugins: [react()],
-  // fileParallelism отключён: интеграционные тесты пишут в один SQLite-файл (dev.db),
-  // параллельные воркеры вызывали бы блокировки (SQLITE_BUSY). Тесты идут последовательно.
-  test: { environment: 'jsdom', globals: true, fileParallelism: false },
+  // fileParallelism отключён: тестовые файлы делят одну базу и чистят её между
+  // прогонами, параллельные воркеры затирали бы данные друг друга.
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    fileParallelism: false,
+    setupFiles: ['./vitest.setup.ts'],
+  },
   resolve: { alias: { '@': path.resolve(__dirname, './src') } },
 })

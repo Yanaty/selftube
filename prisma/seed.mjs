@@ -1,11 +1,15 @@
 // Обычный JS, а не TypeScript: сид выполняется в рантайм-образе, и тащить туда
 // tsx ради двадцати строк не хочется.
 import { PrismaClient } from '@prisma/client'
-import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3'
+import { PrismaPg } from '@prisma/adapter-pg'
 import bcrypt from 'bcryptjs'
 
-const adapter = new PrismaBetterSqlite3({ url: process.env.DATABASE_URL ?? 'file:./dev.db' })
-const db = new PrismaClient({ adapter })
+const url = process.env.DATABASE_URL
+if (!url) {
+  console.error('DATABASE_URL не задана')
+  process.exit(1)
+}
+const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) })
 
 async function main() {
   // Различаем «переменной нет» и «переменная пустая». Нет — значит локальная

@@ -8,9 +8,22 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: selftube
+          POSTGRES_PASSWORD: selftube
+          POSTGRES_DB: selftube_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     env:
-      # Тесты пишут в SQLite-файл; в CI он одноразовый.
-      DATABASE_URL: file:./ci.db
+      DATABASE_URL: postgresql://selftube:selftube@localhost:5432/selftube_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,7 +37,7 @@ jobs:
       # Клиент Prisma генерируется в postinstall, но повторим явно: шаг дешёвый,
       # а падение без типов выглядит как тридцать несвязанных ошибок.
       - run: npx prisma generate
-      - run: npx prisma db push
+      - run: npx prisma migrate deploy
       - run: npx tsc --noEmit
       - run: npm test
       - run: npm run build
