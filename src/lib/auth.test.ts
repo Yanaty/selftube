@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { db } from './db'
-import { verifyParent, createSession, getParentBySession, destroySession, newSessionToken, setParentPassword } from './auth'
+import { verifyParent, createSession, getParentBySession, destroySession, setParentPassword } from './auth'
+import { newToken, hashToken } from './tokens'
 import bcrypt from 'bcryptjs'
 
 const ACC = 'test-auth-acc'
@@ -35,18 +36,29 @@ describe('auth', () => {
 
 describe('токен сессии', () => {
   it('криптослучайный, а не предсказуемый идентификатор', () => {
-    const a = newSessionToken()
-    const b = newSessionToken()
+    const a = newToken()
+    const b = newToken()
     expect(a).not.toBe(b)
     // 32 байта в base64url — 43 символа; cuid был бы короче и предсказуем.
     expect(a.length).toBeGreaterThanOrEqual(43)
     expect(a).toMatch(/^[A-Za-z0-9_-]+$/)
   })
 
-  it('в базе лежит именно выданный токен', async () => {
+  it('в базе лежит хеш, а не сам токен', async () => {
     const p = await verifyParent(EMAIL, 'secret123')
     const token = await createSession(p!.id)
-    expect(await db.session.findUnique({ where: { id: token } })).not.toBeNull()
+
+    const rows = await db.session.findMany({ where: { parentId: p!.id } })
+    expect(rows).toHaveLength(1)
+    expect(rows[0].tokenHash).toBe(hashToken(token))
+    // Самое важное: сырого токена в строке нет ни в одном поле.
+    expect(JSON.stringify(rows[0])).not.toContain(token)
+  })
+
+  it('по выданному токену родитель находится', async () => {
+    const p = await verifyParent(EMAIL, 'secret123')
+    const token = await createSession(p!.id)
+    expect((await getParentBySession(token))?.id).toBe(p!.id)
   })
 })
 
