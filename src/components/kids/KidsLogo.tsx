@@ -8,7 +8,8 @@ import { ParentGate } from './ParentGate'
 /**
  * Логотип и одновременно скрытый вход в админку: в установленном приложении нет
  * адресной строки, поэтому /admin иначе не открыть. Пять быстрых нажатий →
- * вопрос для взрослых → админка.
+ * вопрос для взрослых → админка, а если родительской сессии на этом устройстве
+ * нет (обычный случай для детского планшета) — форма входа.
  */
 export function KidsLogo() {
   const pathname = usePathname()
@@ -38,7 +39,13 @@ export function KidsLogo() {
         </Link>
       )}
       {gateOpen ? (
-        <ParentGate onClose={() => setGateOpen(false)} onPass={() => router.push('/admin')} />
+        <ParentGate
+          onClose={() => setGateOpen(false)}
+          // Ведём на /admin в любом случае: middleware сам отправит на форму
+          // входа, если родительской сессии на этом устройстве нет. Так логика
+          // «пускать или спрашивать пароль» остаётся в одном месте.
+          onPass={() => router.push('/admin')}
+        />
       ) : null}
     </>
   )
