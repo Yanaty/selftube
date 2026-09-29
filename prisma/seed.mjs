@@ -1,5 +1,6 @@
 // Обычный JS, а не TypeScript: сид выполняется в рантайм-образе, и тащить туда
 // tsx ради двадцати строк не хочется.
+import 'dotenv/config'
 import { PrismaClient } from '@prisma/client'
 import { PrismaPg } from '@prisma/adapter-pg'
 import bcrypt from 'bcryptjs'
@@ -12,6 +13,11 @@ if (!url) {
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) })
 
 async function main() {
+  if (process.env.NODE_ENV === 'production') {
+    console.error('Сид не для боевой базы: аккаунты заводит scripts/create-account.mjs')
+    process.exit(1)
+  }
+
   // Различаем «переменной нет» и «переменная пустая». Нет — значит локальная
   // разработка, подставляем отладочные значения. Пустая — значит .env на сервере
   // не заполнен, и создавать родителя с пустым паролем нельзя: падаем громко,

@@ -52,5 +52,7 @@ COPY --from=builder /app/prisma.config.mjs ./prisma.config.mjs
 EXPOSE 8080
 
 # При первом запуске создаём схему и аккаунт родителя. Обе операции идемпотентны:
-# db push ничего не делает на готовой базе, seed не трогает существующий пароль.
-CMD ["sh", "-c", "npx prisma db push && node prisma/seed.mjs && npx next start -p 8080"]
+# migrate deploy вместо db push: на боевой базе с данными чужих семей db push
+# либо откажется стартовать, либо потеряет колонку. Сид убран — аккаунты
+# заводит scripts/create-account.mjs.
+CMD ["sh", "-c", "npx prisma migrate deploy && npx next start -p 8080"]
