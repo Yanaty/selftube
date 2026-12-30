@@ -8,8 +8,6 @@ export default defineConfig({
   migrations: {
     path: 'prisma/migrations',
   },
-  datasource: {
-    // Локально приезжает из .env, в контейнере — из переменных окружения.
-    url: process.env.DATABASE_URL ?? 'file:./dev.db',
-  },
+  // prisma generate работает без базы. Для миграций нужен адрес PostgreSQL.
+  datasource: process.env.DATABASE_URL ? { url: process.env.DATABASE_URL } : undefined,
 })

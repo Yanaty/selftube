@@ -32,7 +32,15 @@ function createClient() {
   })
 }
 
-const globalForPrisma = globalThis as unknown as { prisma?: ReturnType<typeof createClient> }
+type Client = ReturnType<typeof createClient>
+const globalForPrisma = globalThis as typeof globalThis & { prisma?: Client }
 
-export const db = globalForPrisma.prisma ?? createClient()
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = db
+// next build импортирует обработчики маршрутов без настроек рабочей базы.
+// Создаём один клиент при первом обращении к модели или методу Prisma.
+export const db = new Proxy({} as Client, {
+  get(_target, key) {
+    const client = (globalForPrisma.prisma ??= createClient())
+    const value = Reflect.get(client, key)
+    return typeof value === 'function' ? value.bind(client) : value
+  },
+})

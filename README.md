@@ -81,6 +81,38 @@ npm run account:create -- --name "Семья Петровых" --email mail@exam
 - ищет видео внутри одобренного каталога;
 - нажимает на видео, чтобы начать просмотр.
 
+## Деплой на VPS без Docker
+
+Для сборки нужны Node.js 22+ и зависимости для разработки. Сборка проходит без
+доступа к базе. Для миграций и работы приложения нужен PostgreSQL.
+
+```bash
+npm ci --include=dev
+npm run build
+```
+
+Создайте базу и пользователя PostgreSQL, если их ещё нет. В корневом `.env`
+задайте адрес своей базы, заменив значения в примере. Эту же переменную можно
+передать через окружение процессов миграций и приложения.
+
+```dotenv
+DATABASE_URL=postgresql://selftube:PASSWORD@127.0.0.1:5432/selftube
+```
+
+Здесь PostgreSQL запущен на том же сервере. Спецсимволы пароля в URL нужно
+закодировать. Файл `.env.deploy.example` предназначен для Docker Compose,
+который сам формирует `DATABASE_URL` внутри контейнера.
+
+```bash
+npm run db:deploy
+# Только для новой семьи, один раз
+npm run account:create -- --name "Моя семья" --email mail@example.com --password "ВАШ_ПАРОЛЬ"
+npm start
+```
+
+Приложение слушает порт 3000 по умолчанию. Для доступа через домен настройте
+обратный прокси с HTTPS, чтобы браузер сохранял защищённые cookie входа.
+
 ## Деплой на VPS (Docker + Caddy)
 
 Подойдёт любой VPS с KVM-виртуализацией и root-доступом. HTTPS выпускает Caddy
@@ -102,15 +134,19 @@ npm run account:create -- --name "Семья Петровых" --email mail@exam
 curl -fsSL https://get.docker.com | sh
 
 git clone https://github.com/Yanaty/selftube.git && cd selftube
-cp .env.deploy.example .env && nano .env      # домен, почта, пароль родителя
+cp .env.deploy.example .env && nano .env      # домен и пароль PostgreSQL
 
 echo ВАШ_ТОКЕН | docker login ghcr.io -u ВАШ_ЛОГИН --password-stdin
 docker compose pull && docker compose up -d
 ```
 
-Первый запуск занимает минуту: скачивается образ, создаётся схема базы, заводится
-аккаунт родителя, Caddy получает сертификат. Смотреть за процессом:
-`docker compose logs -f`.
+При запуске приложение применяет миграции, а Caddy получает сертификат.
+Дождитесь запуска приложения в `docker compose logs -f app`. Для новой семьи
+один раз создайте аккаунт родителя.
+
+```bash
+docker compose exec app npm run account:create -- --name "Моя семья" --email mail@example.com --password "ВАШ_ПАРОЛЬ"
+```
 
 **4. Обновление** после новых коммитов — дождаться зелёной сборки в Actions и:
 
