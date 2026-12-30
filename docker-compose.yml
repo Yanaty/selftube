@@ -18,6 +18,7 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql://selftube:${POSTGRES_PASSWORD}@postgres:5432/selftube
+      APP_URL: https://${DOMAIN:-localhost}
     expose:
       - "8080"
 

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { SESSION_COOKIE, DEVICE_COOKIE } from '@/lib/auth-constants'
+import { redirectUrl } from '@/lib/redirect-url'
 
 /**
  * Быстрая отсечка по НАЛИЧИЮ куки. Настоящая проверка живёт в резолвере и в
@@ -13,11 +14,13 @@ export function middleware(req: NextRequest) {
 
   if (pathname.startsWith('/admin')) {
     if (pathname.startsWith('/admin/login')) return NextResponse.next()
-    if (!hasSession) return NextResponse.redirect(new URL('/admin/login', req.url))
+    // Даже с истёкшей cookie обработчик выхода должен вернуть 303 после POST.
+    if (pathname === '/admin/logout' && req.method === 'POST') return NextResponse.next()
+    if (!hasSession) return NextResponse.redirect(redirectUrl('/admin/login', req.url))
     return NextResponse.next()
   }
 
-  if (!hasSession && !hasDevice) return NextResponse.redirect(new URL('/pair', req.url))
+  if (!hasSession && !hasDevice) return NextResponse.redirect(redirectUrl('/pair', req.url))
   return NextResponse.next()
 }
 
